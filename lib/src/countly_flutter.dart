@@ -1722,6 +1722,51 @@ class Countly {
     await _channel.invokeMethod('addCustomNetworkRequestHeaders', <String, dynamic>{'data': json.encode(args)});
   }
 
+  /// 设置后续事件的公共参数。每次用传入的字段整份覆盖，不与上次合并。
+  /// 业务需要自己带上全部字段。这些字段在记录事件时固定。
+  /// null 不写入。字符串、数字、布尔按原类型发送，空字符串也会原样发送。
+  Future<void> setContextParams(Map<String, Object?> values) async {
+    // 与 EventsInternal.recordEvent 一致，初始化未完成时不能丢掉首批事件的公共参数。
+    final Future<void>? pendingInit = _instance._countlyState.pendingInit;
+    if (!_instance._countlyState.isInitialized && pendingInit != null) {
+      await pendingInit;
+    }
+    if (!_instance._countlyState.isInitialized) {
+      log('setContextParams, "initWithConfig" must be called before "setContextParams"', logLevel: LogLevel.ERROR);
+      return;
+    }
+    final payload = <String, Object?>{};
+    values.forEach((key, value) {
+      if (value == null || value is String || value is num || value is bool) {
+        payload[key] = value;
+      } else {
+        payload[key] = value.toString();
+      }
+    });
+    log('Calling "setContextParams" with keys: [${payload.keys.join(', ')}]');
+    await _channel.invokeMethod('setContextParams', <String, dynamic>{
+      'data': json.encode(<dynamic>[payload]),
+    });
+  }
+
+  /// 设置事件顶层字段名单。未出现在名单里的事件属性进入 `props`。
+  /// 名单在事件入队时固定，之后修改不影响已经入队的事件。
+  /// `eventName` 仍由 `recordEvent` 的事件名写入，不通过这份名单声明。
+  Future<void> setEventFields(List<String> fields) async {
+    final Future<void>? pendingInit = _instance._countlyState.pendingInit;
+    if (!_instance._countlyState.isInitialized && pendingInit != null) {
+      await pendingInit;
+    }
+    if (!_instance._countlyState.isInitialized) {
+      log('setEventFields, "initWithConfig" must be called before "setEventFields"', logLevel: LogLevel.ERROR);
+      return;
+    }
+    log('Calling "setEventFields" with fields: [${fields.join(', ')}]');
+    await _channel.invokeMethod('setEventFields', <String, dynamic>{
+      'data': json.encode(<dynamic>[fields]),
+    });
+  }
+
   /// Record device metrics manually as a standalone call
   /// [Map<String, String> metricsOverride] - map of key value pairs to override the default metrics
   Future<void> recordMetrics(Map<String, String> metricsOverride) async {

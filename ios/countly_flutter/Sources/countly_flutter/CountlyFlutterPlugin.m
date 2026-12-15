@@ -8,6 +8,7 @@
 #import "CountlyFLPushNotifications.h"
 #endif
 #import "CountlyRemoteConfig.h"
+#import "CountlyEventBatch.h"
 
 #if DEBUG
 #define COUNTLY_FLUTTER_LOG(fmt, ...) CountlyFlutterInternalLog(fmt, ##__VA_ARGS__)
@@ -211,6 +212,7 @@ static FlutterMethodChannel *callbackChannel = nil;
     } else if ([@"halt" isEqualToString:call.method]) {
         dispatch_async(dispatch_get_main_queue(), ^{
           [Countly.sharedInstance halt];
+          [CountlyEventBatch reset];
           // The next init builds its config and features again, as on a fresh start.
           isInitialized = false;
           config = nil;
@@ -1444,6 +1446,18 @@ static FlutterMethodChannel *callbackChannel = nil;
         dispatch_async(dispatch_get_main_queue(), ^{
           [Countly.sharedInstance flushQueues];
           result(nil);
+        });
+    } else if ([@"setContextParams" isEqualToString:call.method]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+          NSDictionary *values = [command objectAtIndex:0];
+          [CountlyEventBatch setContextOverrides:values];
+          result(@"setContextParams success!");
+        });
+    } else if ([@"setEventFields" isEqualToString:call.method]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+          NSArray *fields = [command objectAtIndex:0];
+          [CountlyEventBatch setEventFields:fields];
+          result(@"setEventFields success!");
         });
     } else if ([@"addCustomNetworkRequestHeaders" isEqualToString:call.method]) {
         dispatch_async(dispatch_get_main_queue(), ^{

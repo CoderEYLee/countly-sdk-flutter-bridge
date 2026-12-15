@@ -1,3 +1,6 @@
 [submodule "ios/countly_flutter/Sources/countly_flutter/countly-sdk-ios"]
 	path = ios/countly_flutter/Sources/countly_flutter/countly-sdk-ios
-	url = https://github.com/Countly/countly-sdk-ios.git
+	url = git@github.com:CoderEYLee/countly-sdk-ios.git
+[submodule "android/countly-sdk-android"]
+	path = android/countly-sdk-android
+	url = git@github.com:CoderEYLee/countly-sdk-android.git

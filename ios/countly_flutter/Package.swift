@@ -26,7 +26,9 @@ let package = Package(
             // Swift plugin stub (SwiftPM does not allow Swift and Objective-C in the same target).
             exclude: [
                 "SwiftCountlyFlutterPlugin.swift",
-                "countly-sdk-ios/LICENSE"
+                "countly-sdk-ios/LICENSE",
+                // A full submodule checkout also contains Swift tests. SwiftPM cannot mix them with Objective-C.
+                "countly-sdk-ios/CountlyTests",
             ],
             resources: [
                 .process("countly-sdk-ios/PrivacyInfo.xcprivacy")

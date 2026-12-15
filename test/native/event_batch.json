@@ -1,0 +1,64 @@
+{
+  "common": {
+    "deviceId": "device-1",
+    "platform": "ios",
+    "appVersion": "1.2.3",
+    "sdkVersion": "26.8.0",
+    "locale": "zh-CN",
+    "screenWidth": "430",
+    "screenHeight": 932,
+    "unknown": "ignored"
+  },
+  "segmentation": {
+    "eventId": "019742dc-2345-7000-8000-123456789abc",
+    "eventName": "ignored",
+    "occurredAt": 1765792800123,
+    "sessionId": "session-1",
+    "userId": "user-1",
+    "seq": 2147483649,
+    "pageName": "profile",
+    "target_user_id": "user-2",
+    "action": "follow",
+    "source": "中文 + & = % /",
+    "score": 1.25,
+    "visible": true,
+    "_batch_internal": "ignored",
+    "cly_v": 1
+  },
+  "expected": {
+    "context": {
+      "deviceId": "device-1",
+      "platform": "ios",
+      "appVersion": "1.2.3",
+      "sdkVersion": "26.8.0",
+      "locale": "zh-CN",
+      "screenWidth": "430",
+      "screenHeight": 932,
+      "unknown": "ignored"
+    },
+    "events": [
+      {
+        "eventId": "019742dc-2345-7000-8000-123456789abc",
+        "eventName": "user_follow",
+        "occurredAt": 1765792800123,
+        "sessionId": "session-1",
+        "seq": 2147483649,
+        "userId": "user-1",
+        "pageName": "profile",
+        "props": {
+          "target_user_id": "user-2",
+          "action": "follow",
+          "source": "中文 + & = % /",
+          "score": 1.25,
+          "visible": true
+        }
+      },
+      {
+        "eventName": "page_view",
+        "userId": "",
+        "pageName": "preferences",
+        "props": {}
+      }
+    ]
+  }
+}

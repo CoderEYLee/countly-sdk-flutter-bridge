@@ -13,6 +13,7 @@ import io.flutter.plugin.common.PluginRegistry;
 // import io.flutter.plugin.common.PluginRegistry.Registrar;
 
 import ly.count.android.sdk.Countly;
+import ly.count.android.sdk.EventBatch;
 import ly.count.android.sdk.CountlyConfig;
 import ly.count.android.sdk.CountlyStore;
 import ly.count.android.sdk.ModuleLog;
@@ -1639,7 +1640,17 @@ public class CountlyFlutterPlugin implements MethodCallHandler, FlutterPlugin, A
      * @throws JSONException when the arguments cannot be read
      */
     private boolean handleInternalCall(MethodCall call, JSONArray args, final Result result) throws JSONException {
-        if ("appLoadingFinished".equals(call.method)) {
+        if ("setContextParams".equals(call.method)) {
+            Map<String, Object> values = toMap(args.getJSONObject(0));
+            EventBatch.setContextOverrides(values);
+            result.success("setContextParams success!");
+        } else if ("setEventFields".equals(call.method)) {
+            JSONArray names = args.getJSONArray(0);
+            List<String> fields = new ArrayList<>();
+            for (int i = 0; i < names.length(); i++) fields.add(names.optString(i, ""));
+            EventBatch.setEventFields(fields);
+            result.success("setEventFields success!");
+        } else if ("appLoadingFinished".equals(call.method)) {
             Countly.sharedInstance().apm().setAppIsLoaded();
             result.success("appLoadingFinished: success");
         } else if ("getRequestQueue".equals(call.method)) {
@@ -1683,6 +1694,7 @@ public class CountlyFlutterPlugin implements MethodCallHandler, FlutterPlugin, A
             result.success("addDirectRequest: success");
         } else if ("halt".equals(call.method)) {
             Countly.sharedInstance().halt();
+            EventBatch.reset();
             // Init keeps the request queue of the halted SDK in the config it was given, so the next init needs a new one.
             this.config = new CountlyConfig();
             result.success("halt: success");
